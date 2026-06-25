@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Study Dashboard - Peak Focus</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Background Blur Spheres -->
+    <div class="bg-spheres">
+      <div class="sphere sphere-1"></div>
+      <div class="sphere sphere-2"></div>
+      <div class="sphere sphere-3"></div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="menu-toggle-btn" class="menu-btn" aria-label="Toggle Sidebar Menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="brand" style="margin-bottom: 0; padding-left: 0;">
+        <div class="brand-icon" style="width: 32px; height: 32px;">
+          <i data-lucide="graduation-cap" style="width: 18px; height: 18px;"></i>
+        </div>
+        <span class="brand-name" style="font-size: 1.15rem;">PeakFocus</span>
+      </div>
+      <div style="width: 24px;"></div> <!-- Spacer -->
+    </header>
+
+    <!-- Sidebar Overlay for mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-container">
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar-menu" class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">
+            <i data-lucide="graduation-cap"></i>
+          </div>
+          <span class="brand-name">PeakFocus</span>
+        </div>
+
+        <nav class="nav-links">
+          <a class="nav-link active" data-view="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+          </a>
+          <a class="nav-link" data-view="tasks">
+            <i data-lucide="check-square"></i>
+            Tasks
+          </a>
+          <a class="nav-link" data-view="notes">
+            <i data-lucide="file-text"></i>
+            Notes
+          </a>
+          <a class="nav-link" data-view="settings">
+            <i data-lucide="settings"></i>
+            Settings
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="footer-stats">
+            Daily Focus: <span id="sb-focus-time">0m</span>
+          </div>
+          <div class="footer-stats">
+            Tasks Complete: <span id="sb-tasks-complete">0/0</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Views -->
+      <main class="main-content">
+        
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Personalized Welcome Card -->
+          <div class="glass-panel welcome-card">
+            <div class="welcome-text">
+              <h1 id="welcome-message">Good morning, Karthikeya!</h1>
+              <p>Ready to lock in and crush your goals today?</p>
+            </div>
+            <div class="quick-streak-badge">
+              <div class="streak-icon">🔥</div>
+              <div>
+                <div id="streak-count" class="streak-val">0</div>
+                <div class="streak-label">Day Streak</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="glass-card stat-card">
+              <div class="stat-icon primary">
+                <i data-lucide="check-square"></i>
+              </div>
+              <div class="stat-info">
+                <span id="stat-tasks-complete" class="stat-value">0</span>
+                <span class="stat-label">Tasks Completed</span>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <div class="stat-icon success">
+                <i data-lucide="clock"></i>
+              </div>
+              <div class="stat-info">
+                <span id="stat-focus-time" class="stat-value">0m</span>
+                <span class="stat-label">Focus Time</span>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <div class="stat-icon danger">
+                <i data-lucide="zap"></i>
+              </div>
+              <div class="stat-info">
+                <span id="stat-pomodoro-sessions" class="stat-value">0</span>
+                <span class="stat-label">Completed Cycles</span>
+              </div>
+            </div>
+            <div class="glass-card stat-card">
+              <div class="stat-icon info">
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div class="stat-info">
+                <span id="stat-goal-progress" class="stat-value">0%</span>
+                <span class="stat-label">Daily Goal Progress</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Layout -->
+          <div class="dashboard-grid">
+            <!-- Left Side: Tasks Preview & Quote -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+              <!-- Daily Tasks Widget -->
+              <div class="glass-panel tasks-panel">
+                <div class="dashboard-panel-header">
+                  <h2 id="header-todo">Daily Tasks</h2>
+                  <a class="panel-action-link" data-go-view="tasks">View All</a>
+                </div>
+                
+                <!-- Quick Task Input -->
+                <div class="task-input-container">
+                  <div class="task-input-wrapper">
+                    <input type="text" id="quick-task-title" class="task-input" placeholder="Quick add a study goal..." />
+                  </div>
+                  <div class="priority-select-wrapper">
+                    <select id="quick-task-priority" class="priority-select">
+                      <option value="high">High</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </div>
+                  <button id="quick-task-add-btn" class="add-task-btn" aria-label="Add Task">
+                    <i data-lucide="plus"></i>
+                  </button>
+                </div>
+
+                <!-- Tasks Checklist -->
+                <div id="dashboard-tasks-list" class="tasks-list">
+                  <!-- JS injected task items -->
+                </div>
+              </div>
+
+              <!-- Motivational Quote Widget -->
+              <div class="glass-panel quote-card">
+                <button id="quote-refresh-btn" class="quote-refresh-btn" title="Refresh Quote">
+                  <i data-lucide="refresh-cw"></i>
+                </button>
+                <div id="dashboard-quote-text" class="quote-text">
+                  "It always seems impossible until it's done."
+                </div>
+                <div id="dashboard-quote-author" class="quote-author">
+                  — Nelson Mandela
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Pomodoro Timer -->
+            <div>
+              <div class="glass-panel pomodoro-card" data-timer-mode="focus">
+                <div class="dashboard-panel-header" style="width: 100%; margin-bottom: 0.5rem;">
+                  <h2 id="header-timer">Focus Timer</h2>
+                </div>
+
+                <!-- Mode tabs -->
+                <div class="timer-modes-tabs">
+                  <button class="timer-mode-tab active" data-mode="focus">Focus</button>
+                  <button class="timer-mode-tab" data-mode="shortBreak">Short Break</button>
+                  <button class="timer-mode-tab" data-mode="longBreak">Long Break</button>
+                </div>
+
+                <!-- Timer Ring -->
+                <div class="timer-display-container">
+                  <svg class="timer-svg" viewBox="0 0 100 100">
+                    <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                    <circle id="timer-progress-circle" class="timer-circle-progress" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="timer-text-overlay">
+                    <span id="timer-countdown" class="timer-time">25:00</span>
+                    <span id="timer-phase-label" class="timer-label">Focus</span>
+                  </div>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="timer-controls">
+                  <button id="timer-reset-btn" class="timer-btn secondary" title="Reset Session">
+                    <i data-lucide="rotate-ccw"></i>
+                  </button>
+                  <button id="timer-toggle-btn" class="timer-btn primary" title="Start Session">
+                    <i id="timer-play-icon" data-lucide="play"></i>
+                  </button>
+                  <button id="timer-skip-btn" class="timer-btn secondary" title="Skip Session">
+                    <i data-lucide="skip-forward"></i>
+                  </button>
+                </div>
+
+                <!-- Ambient Sound Panel -->
+                <div class="ambient-controls">
+                  <div class="ambient-header">
+                    <span class="ambient-title"><i data-lucide="headphones" style="width:16px;height:16px;"></i> Ambient Sound</span>
+                    <button id="ambient-mute-btn" class="ambient-mute-btn" title="Mute/Unmute Sounds">
+                      <i id="ambient-mute-icon" data-lucide="volume-2"></i>
+                    </button>
+                  </div>
+                  <div class="ambient-options">
+                    <button class="ambient-opt-btn" data-sound="rain">Rain</button>
+                    <button class="ambient-opt-btn" data-sound="whiteNoise">Noise</button>
+                    <button class="ambient-opt-btn" data-sound="lofi">Lofi</button>
+                  </div>
+                  <div class="volume-control">
+                    <i data-lucide="volume" style="width: 14px; height: 14px;"></i>
+                    <input type="range" id="ambient-volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.5" aria-label="Volume Slider" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ================= TASKS VIEW ================= -->
+        <section id="view-tasks" class="view-section">
+          <div class="dashboard-panel-header">
+            <h1 style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em;">Daily Focus Tasks</h1>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+            <!-- Main Tasks Panel -->
+            <div class="glass-panel tasks-panel">
+              <!-- Task Add Row -->
+              <div class="task-input-container">
+                <div class="task-input-wrapper">
+                  <input type="text" id="task-page-title" class="task-input" placeholder="What are we studying next?..." />
+                </div>
+                <div class="priority-select-wrapper">
+                  <select id="task-page-priority" class="priority-select">
+                    <option value="high">High Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                  </select>
+                </div>
+                <button id="task-page-add-btn" class="add-task-btn">
+                  Add Task
+                </button>
+              </div>
+
+              <!-- Filter Tabs / Sort Header -->
+              <div class="tasks-filters-bar">
+                <div class="filters-tabs">
+                  <button class="filter-tab active" data-filter="all">All Goals</button>
+                  <button class="filter-tab" data-filter="active">Active</button>
+                  <button class="filter-tab" data-filter="completed">Completed</button>
+                </div>
+                <span id="tasks-count-summary" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">0 remaining</span>
+              </div>
+
+              <!-- Full Tasks List -->
+              <div id="full-tasks-list" class="tasks-list" style="max-height: 550px;">
+                <!-- JS injected task items -->
+              </div>
+            </div>
+
+            <!-- Task Statistics Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <div class="glass-panel progress-card">
+                <div class="progress-header">
+                  <span>Task Completion Rate</span>
+                  <span id="progress-percentage-label">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; text-align: center;">
+                  <div>
+                    <div id="stats-tasks-total" style="font-size: 1.5rem; font-weight: 700;">0</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Tasks</div>
+                  </div>
+                  <div>
+                    <div id="stats-tasks-active" style="font-size: 1.5rem; font-weight: 700; color: var(--accent-primary);">0</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">In Progress</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card" style="padding: 1.25rem;">
+                <h4 style="font-weight:700; margin-bottom:0.75rem; font-size:0.95rem;">Focus Tips</h4>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                  <li>Break large topics into modular, bite-sized tasks.</li>
+                  <li>Tag items with high priority to highlight absolute must-dos.</li>
+                  <li>Perform Pomodoro focus blocks specifically targeting high-priority items.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ================= NOTES VIEW ================= -->
+        <section id="view-notes" class="view-section">
+          <div class="notes-view-controls">
+            <div>
+              <h1 style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem;">Quick Study Notes</h1>
+              <p style="font-size: 0.9rem; color: var(--text-secondary);">Autosaved thoughts, code snippets, and active recall concepts.</p>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; align-items: center; width: 100%; max-width: 500px; justify-content: flex-end;">
+              <div class="search-notes-wrapper">
+                <i data-lucide="search"></i>
+                <input type="text" id="search-notes-input" class="search-notes-input" placeholder="Search study notes..." />
+              </div>
+              <button id="create-note-btn" class="add-note-btn">
+                <i data-lucide="plus"></i> New Note
+              </button>
+            </div>
+          </div>
+
+          <!-- Notes Grid -->
+          <div id="notes-grid" class="notes-grid">
+            <!-- JS injected note cards -->
+          </div>
+        </section>
+
+
+        <!-- ================= SETTINGS VIEW ================= -->
+        <section id="view-settings" class="view-section">
+          <div class="dashboard-panel-header">
+            <h1 style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em;">Dashboard Settings</h1>
+          </div>
+
+          <div class="settings-container">
+            <!-- Profile Settings -->
+            <div class="glass-panel settings-section-card">
+              <h3 id="header-set-profile"><i data-lucide="user" style="width:18px;height:18px;vertical-align:middle;margin-right:0.25rem"></i> Profile Settings</h3>
+              <div class="settings-grid-2col">
+                <div class="setting-item">
+                  <label for="settings-username" class="setting-label">Welcome Name</label>
+                  <input type="text" id="settings-username" class="setting-input" value="Karthikeya" />
+                  <span class="setting-desc">This is used to personalize the home screen welcome greeting.</span>
+                </div>
+                <div class="setting-item row" style="align-self: end;">
+                  <div>
+                    <div class="setting-label">Visual Theme</div>
+                    <div class="setting-desc">Switch between light and dark modes.</div>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <span style="font-size: 0.8rem; font-weight:600; color:var(--text-muted)">LIGHT</span>
+                    <label class="toggle-switch-container">
+                      <input type="checkbox" id="settings-theme-toggle" checked />
+                      <span class="toggle-slider"></span>
+                    </label>
+                    <span style="font-size: 0.8rem; font-weight:600; color:var(--accent-primary)">DARK</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pomodoro Timer Settings -->
+            <div class="glass-panel settings-section-card">
+              <h3 id="header-set-pomodoro"><i data-lucide="timer" style="width:18px;height:18px;vertical-align:middle;margin-right:0.25rem"></i> Pomodoro Preferences</h3>
+              <div class="settings-grid-2col" style="margin-bottom: 1.5rem;">
+                <div class="setting-item">
+                  <label class="setting-label">Focus Session Duration</label>
+                  <div class="settings-slider-wrapper">
+                    <input type="range" id="settings-focus-slider" class="settings-slider" min="5" max="60" step="5" value="25" />
+                    <span id="settings-focus-val" class="slider-value">25m</span>
+                  </div>
+                </div>
+                <div class="setting-item">
+                  <label class="setting-label">Short Break Duration</label>
+                  <div class="settings-slider-wrapper">
+                    <input type="range" id="settings-short-slider" class="settings-slider" min="2" max="20" step="1" value="5" />
+                    <span id="settings-short-val" class="slider-value">5m</span>
+                  </div>
+                </div>
+                <div class="setting-item">
+                  <label class="setting-label">Long Break Duration</label>
+                  <div class="settings-slider-wrapper">
+                    <input type="range" id="settings-long-slider" class="settings-slider" min="5" max="45" step="5" value="15" />
+                    <span id="settings-long-val" class="slider-value">15m</span>
+                  </div>
+                </div>
+                <div class="setting-item row">
+                  <div>
+                    <div class="setting-label">Auto-start Next Session</div>
+                    <div class="setting-desc">Automatically transition and run the next timer cycle.</div>
+                  </div>
+                  <label class="toggle-switch-container">
+                    <input type="checkbox" id="settings-autostart-toggle" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="settings-grid-2col">
+                <div class="setting-item">
+                  <label for="settings-sound-select" class="setting-label">Completion Sound</label>
+                  <select id="settings-sound-select" class="settings-select">
+                    <option value="bell">Soft Bell Chime</option>
+                    <option value="none">Muted</option>
+                  </select>
+                  <span class="setting-desc">A synthesized chime that plays when the session ends.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danger Zone Data Reset -->
+            <div class="glass-panel settings-section-card" style="border-color: rgba(var(--accent-danger-rgb), 0.15);">
+              <h3 id="header-set-data" style="color: var(--accent-danger); border-bottom-color: rgba(var(--accent-danger-rgb), 0.1);"><i data-lucide="alert-triangle" style="width:18px;height:18px;vertical-align:middle;margin-right:0.25rem"></i> Danger Zone</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 2rem;">
+                <div>
+                  <div class="setting-label">Reset Application Data</div>
+                  <div class="setting-desc">This permanently deletes all tasks, notes, profile edits, and focus logs. This cannot be undone.</div>
+                </div>
+                <button id="reset-data-btn" class="settings-btn danger">Reset Dashboard</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ================= STICKY NOTE EDIT MODAL ================= -->
+    <div id="note-modal" class="modal-overlay">
+      <div class="glass-panel modal-panel">
+        <input type="text" id="note-modal-title" class="modal-header-input" placeholder="Title..." />
+        <textarea id="note-modal-content" class="modal-textarea" placeholder="Take down detailed points, formulas, or logs..."></textarea>
+        
+        <div class="note-color-selectors">
+          <span class="color-select-label">Choose Color:</span>
+          <div class="color-dot purple active" data-color="purple"></div>
+          <div class="color-dot blue" data-color="blue"></div>
+          <div class="color-dot green" data-color="green"></div>
+          <div class="color-dot amber" data-color="amber"></div>
+          <div class="color-dot rose" data-color="rose"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="note-modal-cancel" class="modal-btn cancel">Cancel</button>
+          <button id="note-modal-save" class="modal-btn save">Save Note</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
